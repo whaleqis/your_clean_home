@@ -45,6 +45,7 @@ const i18n = {
     step1Label: "Քայլ 1",
     step1Title: "Ընտրեք ծառայությունը",
     step1Text: "Սեղմեք ծառայության վրա՝ տեսնելու համար, թե ինչ է ներառված։",
+    calculateButton: "Հաշվարկել",
     step2Label: "Քայլ 2",
     step2Title: "Հաշվարկ",
     step2Text: {
@@ -183,6 +184,7 @@ const i18n = {
     step1Label: "Шаг 1",
     step1Title: "Выберите услугу",
     step1Text: "Нажмите на услугу, чтобы увидеть, что входит.",
+    calculateButton: "Рассчитать",
     step2Label: "Шаг 2",
     step2Title: "Расчёт",
     step2Text: { dry: "Выберите виды мебели.", ironing: "Укажите количество часов.", default: "Укажите площадь." },
@@ -318,6 +320,7 @@ const i18n = {
     step1Label: "Step 1",
     step1Title: "Choose a service",
     step1Text: "Tap a service to see what is included.",
+    calculateButton: "Calculate",
     step2Label: "Step 2",
     step2Title: "Calculation",
     step2Text: { dry: "Choose furniture types.", ironing: "Enter the number of hours.", default: "Enter the apartment area." },
@@ -983,6 +986,7 @@ ${t.orderSummary.totalPrice}: ${formatAMD(calculation.total)}
                         </button>
                         <div className={isActive ? "mobile-included-list open" : "mobile-included-list"}>
                           <div className="included-list-inner"><h3>{t.includedTitle}</h3><IncludedList service={item} /></div>
+                          {isActive && <div style={{ display: "flex", justifyContent: "flex-end", marginTop: "24px" }}><button type="button" className="next-button" onClick={() => goToStep(2, "service_calculate_button")}>{t.calculateButton}<ChevronRight size={18} /></button></div>}
                         </div>
                       </div>
                     );
