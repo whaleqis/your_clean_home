@@ -472,6 +472,8 @@ const addonBase = {
   ],
   deep: [
     { id: "bathroomExtra", price: 5000, type: "counter", unitKey: "pieces" },
+    { id: "washingMachine", price: 3000, type: "checkbox" },
+    { id: "dryCleaning", price: 0, type: "dry" },
     { id: "fridge", price: 3000, type: "counter", unitKey: "pieces" },
     { id: "balcony", price: 3000, type: "counter", unitKey: "pieces" },
     { id: "cabinets", price: 10000, type: "checkbox" },
@@ -811,7 +813,7 @@ export default function App() {
       })
       .filter((item) => item.total > 0);
 
-    if (service === "regular" && addonValues.dryCleaning) {
+    if ((service === "regular" || service === "deep") && addonValues.dryCleaning) {
       const dryRows = dryCleaningItems
         .map((item) => {
           const quantity = Number(drySelections[item.id]) || 0;
@@ -845,7 +847,7 @@ export default function App() {
           return null;
         })
         .filter(Boolean)
-        .concat(service === "regular" ? dryCleaningItems.map((item) => {
+        .concat((service === "regular" || service === "deep") ? dryCleaningItems.map((item) => {
           const count = Number(drySelections[item.id]) || 0;
           return addonValues.dryCleaning && count > 0 ? `${t.addonLabels.dryCleaning} — ${item.title}: ${count} ${t.pieces} (+${formatAMD(count * item.price)})` : null;
         }).filter(Boolean) : [])
@@ -1070,8 +1072,8 @@ ${t.orderSummary.totalPrice}: ${formatAMD(calculation.total)}
                       const unit = item.type === "hours" ? t.hour : item.unit || t.pieces;
                       return <div className={value > 0 ? "addon-tile counter active" : "addon-tile counter"} key={item.id}><div><strong>{item.label}</strong><span>+ {formatAMD(item.price)} / {unit}</span></div><div className="tile-counter"><button type="button" onClick={() => updateAddon(item.id, Math.max(0, value - 1))}><Minus size={14} /></button><b>{value}</b><button type="button" onClick={() => updateAddon(item.id, value + 1)}><Plus size={14} /></button></div></div>;
                     })}
-                    {service === "regular" && <button type="button" className={addonValues.dryCleaning ? "addon-tile active" : "addon-tile"} onClick={() => { toggleAddon("dryCleaning"); if (addonValues.dryCleaning) setDrySelections({}); }}><div><strong>{t.addonLabels.dryCleaning}</strong><span>{t.chooseFurniture}</span></div><CheckCircle2 size={20} /></button>}
-                    {service === "regular" && addonValues.dryCleaning && <div className="dry-area" style={{ gridColumn: "1 / -1" }}><div className="dry-grid">{dryCleaningItems.map((item) => { const count = drySelections[item.id] || 0; return <div className={count > 0 ? "dry-tile active" : "dry-tile"} key={`addon-${item.id}`}><img src={item.image} alt={item.title} /><strong>{item.title}</strong><span>{formatAMD(item.price)}</span><div className="tile-counter"><button type="button" onClick={() => updateDryCount(item.id, count - 1)}><Minus size={14} /></button><b>{count}</b><button type="button" onClick={() => updateDryCount(item.id, count + 1)}><Plus size={14} /></button></div></div>; })}</div></div>}
+                    {(service === "regular" || service === "deep") && <button type="button" className={addonValues.dryCleaning ? "addon-tile active" : "addon-tile"} onClick={() => { toggleAddon("dryCleaning"); if (addonValues.dryCleaning) setDrySelections({}); }}><div><strong>{t.addonLabels.dryCleaning}</strong><span>{t.chooseFurniture}</span></div><CheckCircle2 size={20} /></button>}
+                    {(service === "regular" || service === "deep") && addonValues.dryCleaning && <div className="dry-area" style={{ gridColumn: "1 / -1" }}><div className="dry-grid">{dryCleaningItems.map((item) => { const count = drySelections[item.id] || 0; return <div className={count > 0 ? "dry-tile active" : "dry-tile"} key={`addon-${item.id}`}><img src={item.image} alt={item.title} /><strong>{item.title}</strong><span>{formatAMD(item.price)}</span><div className="tile-counter"><button type="button" onClick={() => updateDryCount(item.id, count - 1)}><Minus size={14} /></button><b>{count}</b><button type="button" onClick={() => updateDryCount(item.id, count + 1)}><Plus size={14} /></button></div></div>; })}</div></div>}
                   </div>
                 ) : (
                   <div className="empty-addons"><CheckCircle2 size={28} /><h3>{t.noAddonTitle}</h3><p>{t.noAddonText}</p></div>
