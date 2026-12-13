@@ -489,6 +489,7 @@ const addonBase = {
     { id: "cabinets", price: 10000, type: "checkbox" },
     { id: "curtains", price: 3000, type: "counter", unitKey: "pieces" },
     { id: "dryCleaning", price: 0, type: "dry" },
+    { id: "ironing", price: 4000, type: "hours", unitKey: "hour" },
     { id: "balcony", price: 5000, type: "counter", unitKey: "pieces" },
   ],
   ironing: [],
