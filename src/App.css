@@ -613,6 +613,15 @@ input[type="range"] {
 
 .addon-tile.counter {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+}
+
+.addon-tile.counter .tile-counter {
+  width: 100%;
+  min-height: 64px;
+  box-sizing: border-box;
+  margin-top: 18px;
 }
 
 .empty-addons {
