@@ -159,6 +159,9 @@ const i18n = {
       cabinets: "Դարակների մաքրում",
       steam: "Գոլորշիով մաքրում",
       curtains: "Վարագույտների լվացում",
+      windows: "Լուսամուտների լվացում",
+      washingMachine: "Լվացքի մեքենայի մաքրում",
+      dryCleaning: "Քիմմաքրում",
     },
   },
   ru: {
@@ -294,6 +297,9 @@ const i18n = {
       cabinets: "Чистка шкафов/полок",
       steam: "Уборка парогенератором",
       curtains: "Стирка штор",
+      windows: "Мытьё окон",
+      washingMachine: "Чистка стиральной машины",
+      dryCleaning: "Химчистка",
     },
   },
 
@@ -430,6 +436,9 @@ const i18n = {
       cabinets: "Cabinet/shelf cleaning",
       steam: "Steam cleaning",
       curtains: "Curtain washing",
+      windows: "Window cleaning",
+      washingMachine: "Washing machine cleaning",
+      dryCleaning: "Dry cleaning",
     },
   },
 };
@@ -453,10 +462,13 @@ const dryCleaningBase = [
 const addonBase = {
   regular: [
     { id: "bathroom", price: 3000, type: "counter", unitKey: "pieces" },
+    { id: "windows", price: 2000, type: "counter", unitKey: "pieces" },
+    { id: "washingMachine", price: 3000, type: "checkbox" },
     { id: "fridge", price: 3000, type: "counter", unitKey: "pieces" },
     { id: "balcony", price: 2000, type: "counter", unitKey: "pieces" },
     { id: "pets", price: 2000, type: "checkbox" },
     { id: "ironing", price: 4000, type: "hours", unitKey: "hour" },
+    { id: "dryCleaning", price: 0, type: "dry" },
   ],
   deep: [
     { id: "bathroomExtra", price: 5000, type: "counter", unitKey: "pieces" },
@@ -799,6 +811,15 @@ export default function App() {
       })
       .filter((item) => item.total > 0);
 
+    if (service === "regular" && addonValues.dryCleaning) {
+      const dryRows = dryCleaningItems
+        .map((item) => {
+          const quantity = Number(drySelections[item.id]) || 0;
+          return { id: `dry_${item.id}`, label: `${t.addonLabels.dryCleaning} — ${item.title}`, quantity, price: item.price, total: quantity * item.price };
+        })
+        .filter((item) => item.quantity > 0);
+      addOnRows.push(...dryRows);
+    }
     const addOnsTotal = addOnRows.reduce((sum, item) => sum + item.total, 0);
     return { selectedService: selectedServiceRate, base, addOnsTotal, addOnRows, total: base + addOnsTotal };
   }, [service, calculatorRates, t, dryCleaningItems, drySelections, hours, sqm, calculatorAddOns, addonValues]);
@@ -824,6 +845,10 @@ export default function App() {
           return null;
         })
         .filter(Boolean)
+        .concat(service === "regular" ? dryCleaningItems.map((item) => {
+          const count = Number(drySelections[item.id]) || 0;
+          return addonValues.dryCleaning && count > 0 ? `${t.addonLabels.dryCleaning} — ${item.title}: ${count} ${t.pieces} (+${formatAMD(count * item.price)})` : null;
+        }).filter(Boolean) : [])
         .join("\n");
 
   const orderSummary = `
@@ -1037,7 +1062,7 @@ ${t.orderSummary.totalPrice}: ${formatAMD(calculation.total)}
                   <div className="empty-addons"><CheckCircle2 size={28} /><h3>{t.noServiceTitle}</h3><p>{t.noServiceAddonText}</p><button type="button" className="next-button inline-action" onClick={() => goToStep(1, "choose_service_button")}>{t.chooseService}</button></div>
                 ) : calculatorAddOns[service]?.length > 0 ? (
                   <div className="addon-grid">
-                    {calculatorAddOns[service].map((item) => {
+                    {calculatorAddOns[service].filter((item) => item.type !== "dry").map((item) => {
                       if (item.type === "checkbox") {
                         return <button type="button" key={item.id} className={addonValues[item.id] ? "addon-tile active" : "addon-tile"} onClick={() => toggleAddon(item.id)}><div><strong>{item.label}</strong><span>+ {formatAMD(item.price)}</span></div><CheckCircle2 size={20} /></button>;
                       }
@@ -1045,6 +1070,8 @@ ${t.orderSummary.totalPrice}: ${formatAMD(calculation.total)}
                       const unit = item.type === "hours" ? t.hour : item.unit || t.pieces;
                       return <div className={value > 0 ? "addon-tile counter active" : "addon-tile counter"} key={item.id}><div><strong>{item.label}</strong><span>+ {formatAMD(item.price)} / {unit}</span></div><div className="tile-counter"><button type="button" onClick={() => updateAddon(item.id, Math.max(0, value - 1))}><Minus size={14} /></button><b>{value}</b><button type="button" onClick={() => updateAddon(item.id, value + 1)}><Plus size={14} /></button></div></div>;
                     })}
+                    {service === "regular" && <button type="button" className={addonValues.dryCleaning ? "addon-tile active" : "addon-tile"} onClick={() => { toggleAddon("dryCleaning"); if (addonValues.dryCleaning) setDrySelections({}); }}><div><strong>{t.addonLabels.dryCleaning}</strong><span>{t.chooseFurniture}</span></div><CheckCircle2 size={20} /></button>}
+                    {service === "regular" && addonValues.dryCleaning && <div className="dry-area" style={{ gridColumn: "1 / -1" }}><div className="dry-grid">{dryCleaningItems.map((item) => { const count = drySelections[item.id] || 0; return <div className={count > 0 ? "dry-tile active" : "dry-tile"} key={`addon-${item.id}`}><img src={item.image} alt={item.title} /><strong>{item.title}</strong><span>{formatAMD(item.price)}</span><div className="tile-counter"><button type="button" onClick={() => updateDryCount(item.id, count - 1)}><Minus size={14} /></button><b>{count}</b><button type="button" onClick={() => updateDryCount(item.id, count + 1)}><Plus size={14} /></button></div></div>; })}</div></div>}
                   </div>
                 ) : (
                   <div className="empty-addons"><CheckCircle2 size={28} /><h3>{t.noAddonTitle}</h3><p>{t.noAddonText}</p></div>
