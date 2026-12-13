@@ -1020,7 +1020,7 @@ ${t.orderSummary.totalPrice}: ${formatAMD(calculation.total)}
                 ) : service === "ironing" ? (
                   <div className="input-card"><div className="label-line"><strong>{t.ironingHours}</strong><b>{hours} {t.hour}</b></div><input className="number-input" type="number" min="1" value={hours} onChange={(e) => handleHoursChange(e.target.value)} /></div>
                 ) : (
-                  <div className="input-card"><div className="label-line"><strong>{t.apartmentArea}</strong><b>{sqm} {t.sqm}</b></div><input type="range" min="1" max="250" value={sqm} onChange={(e) => handleSqmChange(e.target.value)} /><input className="number-input" type="number" min="1" value={sqm} onChange={(e) => handleSqmChange(e.target.value)} /></div>
+                  <div className="input-card"><div className="label-line"><strong>{t.apartmentArea}</strong><b>{sqm} {t.sqm}</b></div><input type="range" min="1" max="250" value={sqm} onChange={(e) => handleSqmChange(e.target.value)} /><input className="number-input" type="number" min="1" value={sqm} onFocus={(e) => e.currentTarget.select()} onChange={(e) => handleSqmChange(e.target.value)} /></div>
                 )}
                 <div className="total-panel"><span>{t.approximatePrice}</span><strong>{formatAMD(calculation.total)}</strong><small>{t.minPriceNotes[service] || `${calculation.selectedService.label} — ${calculation.selectedService.range}`}</small></div>
               </div>
