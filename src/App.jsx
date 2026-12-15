@@ -658,11 +658,11 @@ export default function App() {
           notes: clientMessage.trim(),
           service_id: service,
           service: calculation.selectedService.label,
+          quantity: service === "ironing" ? Number(hours) : service === "dry" ? Number(dryTotalCount) : Number(sqm),
+          addon_values: { ...addonValues },
+          dry_selections: { ...drySelections },
           area_hours: service === "ironing" ? `${hours} ${t.hour}` : service === "dry" ? `${dryTotalCount} ${t.pieces}` : `${sqm} ${t.sqm}`,
           extras: selectedAddOnsSummary || t.none,
-          estimated_price: Math.round(calculation.total),
-          base_price: Math.round(calculation.base),
-          addons_price: Math.round(calculation.addOnsTotal),
           order_summary: orderSummary.trim(),
         };
         response = await fetch(`${apiBase}/miniapp/order`, {
