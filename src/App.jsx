@@ -539,7 +539,20 @@ function IncludedList({ service }) {
 }
 
 export default function App() {
-  const [lang, setLang] = useState(() => localStorage.getItem("ychLanguage") || "hy");
+  const [lang, setLang] = useState(() => {
+    const telegramLang = window.Telegram?.WebApp?.initDataUnsafe?.user?.language_code;
+    const initial = telegramLang?.startsWith("ru") ? "ru" : telegramLang?.startsWith("en") ? "en" : "hy";
+    try { return localStorage.getItem("ychLanguage") || initial; } catch { return initial; }
+  });
+
+  useEffect(() => {
+    const telegram = window.Telegram?.WebApp;
+    if (!telegram?.initData) return;
+    telegram.ready();
+    telegram.expand();
+    telegram.setHeaderColor?.("#f7faf8");
+    telegram.setBackgroundColor?.("#f7faf8");
+  }, []);
   const t = i18n[lang] || i18n.hy;
 
   const formatAMD = (value) => `${new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "en" ? "en-US" : "hy-AM").format(Math.round(value || 0))} ${t.currency}`;
@@ -617,7 +630,7 @@ export default function App() {
   const handleLanguageChange = (nextLang) => {
     trackCustomMetaEvent("LanguageChange", { language: nextLang });
     setLang(nextLang);
-    localStorage.setItem("ychLanguage", nextLang);
+    try { localStorage.setItem("ychLanguage", nextLang); } catch { /* Telegram privacy mode may disable storage. */ }
   };
 
   const handleSubmit = async (e) => {
@@ -627,11 +640,43 @@ export default function App() {
     setIsSending(true);
 
     try {
-      const response = await fetch("https://formspree.io/f/xqenojng", {
-        method: "POST",
-        body: formData,
-        headers: { Accept: "application/json" },
-      });
+      const telegram = window.Telegram?.WebApp;
+      const isTelegramMiniApp = Boolean(telegram?.initData);
+      let response;
+
+      if (isTelegramMiniApp) {
+        const apiBase = (import.meta.env.VITE_TELEGRAM_API_URL || "").replace(/\\/$/, "");
+        if (!apiBase) throw new Error("Telegram booking API is not configured.");
+        const requestPayload = {
+          init_data: telegram.initData,
+          request_id: window.crypto?.randomUUID?.() || `ych-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+          language: lang,
+          name: clientName.trim(),
+          phone: clientPhone.trim(),
+          address: clientAddress.trim(),
+          preferred_date: form.querySelector('input[type="date"]')?.value || "",
+          notes: clientMessage.trim(),
+          service_id: service,
+          service: calculation.selectedService.label,
+          area_hours: service === "ironing" ? `${hours} ${t.hour}` : service === "dry" ? `${dryTotalCount} ${t.pieces}` : `${sqm} ${t.sqm}`,
+          extras: selectedAddOnsSummary || t.none,
+          estimated_price: Math.round(calculation.total),
+          base_price: Math.round(calculation.base),
+          addons_price: Math.round(calculation.addOnsTotal),
+          order_summary: orderSummary.trim(),
+        };
+        response = await fetch(`${apiBase}/miniapp/order`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(requestPayload),
+        });
+      } else {
+        response = await fetch("https://formspree.io/f/xqenojng", {
+          method: "POST",
+          body: formData,
+          headers: { Accept: "application/json" },
+        });
+      }
 
       if (response.ok) {
         trackMetaEvent("Lead", {
