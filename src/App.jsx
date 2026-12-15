@@ -645,7 +645,7 @@ export default function App() {
       let response;
 
       if (isTelegramMiniApp) {
-        const apiBase = (import.meta.env.VITE_TELEGRAM_API_URL || "").replace(/\\/$/, "");
+        const apiBase = (import.meta.env.VITE_TELEGRAM_API_URL || "").replace(/\/$/, "");
         if (!apiBase) throw new Error("Telegram booking API is not configured.");
         const requestPayload = {
           init_data: telegram.initData,
